@@ -44,7 +44,6 @@
       transition: opacity 0.7s ease;
     }
 
-    /* Subtle glossy sheen sweep */
     #page1::before {
       content: "";
       position: absolute;
@@ -257,7 +256,7 @@
       transform: translateY(-2px);
     }
 
-    /* ================= PAGE 3: KNITTED SWEATER ================= */
+    /* ================= PAGE 3: EMOTIONAL 3D ANIMATED TEXT SWEATER ================= */
     #page3 {
       display: none;
       width: 100%;
@@ -272,29 +271,37 @@
       color: #083763;
       text-shadow: 0 2px 10px rgba(255, 255, 255, 0.85);
       margin-bottom: 20px;
+      animation: gentleFloatText 4s ease-in-out infinite;
+    }
+
+    @keyframes gentleFloatText {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
     }
 
     .sweater-frame {
       width: 100%;
-      max-width: 420px;
-      padding: 20px 14px;
+      max-width: 430px;
+      padding: 18px 12px;
       border-radius: 28px;
-      background: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.46);
       border: 2px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 18px 40px rgba(9, 46, 84, 0.16);
+      box-shadow: 0 20px 44px rgba(9, 46, 84, 0.18);
       display: flex;
       justify-content: center;
       align-items: center;
       margin-bottom: 24px;
+      perspective: 900px;
     }
 
     #sweaterCanvas {
       width: 100%;
-      max-width: 370px;
+      max-width: 390px;
       height: auto;
       opacity: 0;
-      transition: opacity 1.8s ease;
-      filter: drop-shadow(0 12px 18px rgba(7, 29, 61, 0.32));
+      transition: opacity 1.5s ease, transform 0.25s ease-out;
+      filter: drop-shadow(0 18px 24px rgba(5, 23, 52, 0.38));
+      transform-style: preserve-3d;
     }
 
     .sweater-note {
@@ -369,8 +376,8 @@
       <section id="page3">
         <h2 class="sweater-heading">A sweater for the love of my life</h2>
 
-        <div class="sweater-frame">
-          <canvas id="sweaterCanvas" width="420" height="400"></canvas>
+        <div class="sweater-frame" id="sweaterFrame">
+          <canvas id="sweaterCanvas" width="440" height="420"></canvas>
         </div>
 
         <div class="sweater-note">
@@ -383,6 +390,9 @@
 
   <script>
     var skyStarted = false;
+    var sweaterAnimStarted = false;
+    var tiltX = 0;
+    var tiltY = 0;
 
     function handleYesClick() {
       try {
@@ -425,13 +435,42 @@
       if (p3) p3.style.display = "flex";
 
       window.scrollTo({ top: 0, behavior: "smooth" });
-      drawTextSweater();
+      setupSweaterTilt();
+      startEmotional3DSweater();
 
       if (sweater) {
         setTimeout(function () {
           sweater.style.opacity = "1";
         }, 80);
       }
+    }
+
+    function setupSweaterTilt() {
+      var frame = document.getElementById("sweaterFrame");
+      if (!frame) return;
+
+      function updateTilt(clientX, clientY) {
+        var rect = frame.getBoundingClientRect();
+        var nx = ((clientX - rect.left) / rect.width - 0.5) * 2;
+        var ny = ((clientY - rect.top) / rect.height - 0.5) * 2;
+        tiltY = Math.max(-14, Math.min(14, nx * 14));
+        tiltX = Math.max(-12, Math.min(12, -ny * 12));
+      }
+
+      frame.addEventListener("mousemove", function (e) {
+        updateTilt(e.clientX, e.clientY);
+      });
+
+      frame.addEventListener("touchmove", function (e) {
+        if (e.touches && e.touches.length > 0) {
+          updateTilt(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      frame.addEventListener("mouseleave", function () {
+        tiltX = 0;
+        tiltY = 0;
+      });
     }
 
     function startSkyEffects() {
@@ -526,13 +565,17 @@
       frame();
     }
 
-    function drawTextSweater() {
+    function startEmotional3DSweater() {
+      if (sweaterAnimStarted) return;
+      sweaterAnimStarted = true;
+
       var canvas = document.getElementById("sweaterCanvas");
       if (!canvas) return;
       var ctx = canvas.getContext("2d");
       var W = canvas.width;
       var H = canvas.height;
 
+      // Build cozy sweater silhouette mask
       var mask = document.createElement("canvas");
       mask.width = W;
       mask.height = H;
@@ -540,71 +583,93 @@
 
       mCtx.fillStyle = "#000";
       mCtx.beginPath();
-      mCtx.moveTo(165, 45);
-      mCtx.quadraticCurveTo(210, 78, 255, 45);
-      mCtx.lineTo(315, 65);
-      mCtx.quadraticCurveTo(345, 78, 360, 120);
-      mCtx.lineTo(395, 285);
-      mCtx.quadraticCurveTo(396, 300, 380, 305);
-      mCtx.lineTo(348, 310);
-      mCtx.quadraticCurveTo(335, 310, 332, 295);
-      mCtx.lineTo(302, 165);
-      mCtx.lineTo(302, 345);
-      mCtx.quadraticCurveTo(302, 362, 285, 362);
-      mCtx.lineTo(135, 362);
-      mCtx.quadraticCurveTo(118, 362, 118, 345);
-      mCtx.lineTo(118, 165);
-      mCtx.lineTo(88, 295);
-      mCtx.quadraticCurveTo(85, 310, 72, 310);
-      mCtx.lineTo(40, 305);
-      mCtx.quadraticCurveTo(24, 300, 25, 285);
-      mCtx.lineTo(60, 120);
-      mCtx.quadraticCurveTo(75, 78, 105, 65);
+      mCtx.moveTo(175, 52);
+      mCtx.quadraticCurveTo(220, 86, 265, 52);
+      mCtx.lineTo(328, 72);
+      mCtx.quadraticCurveTo(360, 86, 375, 130);
+      mCtx.lineTo(412, 300);
+      mCtx.quadraticCurveTo(413, 316, 396, 322);
+      mCtx.lineTo(364, 327);
+      mCtx.quadraticCurveTo(350, 327, 347, 311);
+      mCtx.lineTo(316, 176);
+      mCtx.lineTo(316, 362);
+      mCtx.quadraticCurveTo(316, 380, 298, 380);
+      mCtx.lineTo(142, 380);
+      mCtx.quadraticCurveTo(124, 380, 124, 362);
+      mCtx.lineTo(124, 176);
+      mCtx.lineTo(93, 311);
+      mCtx.quadraticCurveTo(90, 327, 76, 327);
+      mCtx.lineTo(44, 322);
+      mCtx.quadraticCurveTo(27, 316, 28, 300);
+      mCtx.lineTo(65, 130);
+      mCtx.quadraticCurveTo(80, 86, 112, 72);
       mCtx.closePath();
       mCtx.fill();
 
       var data = mCtx.getImageData(0, 0, W, H).data;
-      ctx.clearRect(0, 0, W, H);
 
-      var text = "I love you hubby ";
+      // Pre-collect points inside the sweater with 3D depth & stitch properties
+      var phrase = "I love you hubby ";
+      var stitches = [];
+      var stepX = 6.2;
+      var stepY = 7.8;
       var idx = 0;
-      var stepX = 6.4;
-      var stepY = 8.2;
 
-      ctx.font = 'bold 7.6px "Plus Jakarta Sans", monospace';
-      ctx.textBaseline = "middle";
-
-      for (var y = 42; y < 368; y += stepY) {
+      for (var y = 48; y < 386; y += stepY) {
         var row = Math.floor(y / stepY);
-        var rib = (y > 332) || (y > 282 && (row % 2 === 0));
+        var isRib = (y > 350) || (y > 296 && (row % 2 === 0));
 
-        for (var x = 22; x < 400; x += stepX) {
+        for (var x = 24; x < 416; x += stepX) {
           var px = Math.floor(x);
           var py = Math.floor(y);
           if (data[(py * W + px) * 4 + 3] > 128) {
-            var ch = text[idx % text.length];
+            var ch = phrase[idx % phrase.length];
             idx++;
 
-            var wave = Math.sin(x * 0.22 + (row % 2) * Math.PI);
-            if (rib) {
-              ctx.fillStyle = (Math.floor(x / 6) % 2 === 0) ? "#082147" : "#164587";
-            } else if (wave > 0.3) {
-              ctx.fillStyle = "#1b53a3";
-            } else if (wave < -0.3) {
-              ctx.fillStyle = "#071d3d";
-            } else {
-              ctx.fillStyle = "#0f3873";
-            }
+            // Rounded 3D cylinder depth across torso & sleeves
+            var centerX = (x < 124) ? 76 : (x > 316) ? 364 : 220;
+            var halfW = (x < 124 || x > 316) ? 50 : 98;
+            var normX = Math.max(-0.95, Math.min(0.95, (x - centerX) / halfW));
+            var depthZ = Math.sqrt(Math.max(0.08, 1 - normX * normX));
 
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate((row % 2 === 0 ? 1 : -1) * 0.14);
-            ctx.fillText(ch, 0, 0);
-            ctx.restore();
+            stitches.push({
+              x: x,
+              y: y,
+              row: row,
+              isRib: isRib,
+              ch: ch,
+              depthZ: depthZ,
+              phase: (x * 0.03) + (y * 0.025)
+            });
           }
         }
       }
-    }
-  </script>
-</body>
-</html>
+
+      var startTime = performance.now();
+
+      function renderFrame(now) {
+        var t = (now - startTime) * 0.001;
+        ctx.clearRect(0, 0, W, H);
+
+        // Gentle emotional breathing & 3D tilt transform
+        var breath = 1 + Math.sin(t * 1.7) * 0.018;
+        var swayX = Math.sin(t * 1.1) * 4.5 + tiltY * 0.45;
+        var swayY = Math.cos(t * 1.4) * 3.0 + tiltX * 0.35;
+
+        canvas.style.transform =
+          "rotateX(" + (tiltX + Math.sin(t * 1.1) * 2.2).toFixed(2) + "deg) " +
+          "rotateY(" + (tiltY + Math.cos(t * 1.2) * 3.5).toFixed(2) + "deg) " +
+          "scale(" + breath.toFixed(4) + ")";
+
+        // Soft 3D back-depth shadow layer made of dark-blue text
+        ctx.font = 'bold 7.4px "Plus Jakarta Sans", monospace';
+        ctx.textBaseline = "middle";
+
+        // Pass 1: Deep back/shadow stitches for 3D thickness
+        for (var i = 0; i < stitches.length; i++) {
+          var st = stitches[i];
+          var wave = Math.sin(st.x * 0.22 + (st.row % 2) * Math.PI + t * 2.1);
+          var shiftX = swayX * (1.25 - st.depthZ * 0.45) + wave * 0.8;
+          var shiftY = swayY * (1.25 - st.depthZ * 0.45) + Math.sin(t * 2.0 + st.phase) * 0.7;
+
+          ctx.fillStyle = "rgba(6, 22, 48, 0.72)
